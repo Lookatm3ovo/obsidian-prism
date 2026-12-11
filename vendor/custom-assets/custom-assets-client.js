@@ -267,6 +267,164 @@
     }
   }
 
+  const PART_TIP_ID = 'ag-prism-part-portal-tip';
+  const PART_TIP_SEL = '.ag-prism-part-add-btn[aria-label], .ag-prism-part-icon-btn[aria-label]';
+  let tipBoundDoc = null;
+  let tipCleanups = [];
+  let tipEl = null;
+  let tipAnchor = null;
+  let tipTimer = 0;
+
+  function clearTipTimer() {
+    if (tipTimer) {
+      clearTimeout(tipTimer);
+      tipTimer = 0;
+    }
+  }
+
+  function hidePartTip() {
+    clearTipTimer();
+    tipAnchor = null;
+    if (tipEl) {
+      try {
+        tipEl.remove?.();
+      } catch {}
+      tipEl = null;
+    }
+  }
+
+  function findPartTipBtn(node) {
+    const el = node && node.nodeType === 1 ? node : node?.parentElement || null;
+    if (!el || typeof el.closest !== 'function') return null;
+    return el.closest(PART_TIP_SEL);
+  }
+
+  function showPartTip(doc, btn) {
+    if (!doc || !doc.body || !btn || btn.isConnected === false) {
+      hidePartTip();
+      return;
+    }
+    const label = String(btn.getAttribute?.('aria-label') || '').trim();
+    if (!label) {
+      hidePartTip();
+      return;
+    }
+    if (!tipEl) {
+      tipEl = doc.createElement('div');
+      tipEl.id = PART_TIP_ID;
+      tipEl.className = 'ag-prism-part-portal-tip compact-tooltip';
+      tipEl.setAttribute('role', 'tooltip');
+      tipEl.setAttribute('translate', 'no');
+      tipEl.setAttribute('data-ag-owned', '1');
+      tipEl.style.cssText =
+        'position:fixed;z-index:2147483647;pointer-events:none;padding:4px 8px;white-space:nowrap;font-weight:500;' +
+        'background:var(--ag-cs-tonal-4,var(--card,#1e1f26));border:1px solid var(--ag-cs-border-2,var(--border,rgba(128,128,128,.22)));' +
+        'border-radius:var(--ag-cs-r-md,8px);color:var(--foreground,inherit);font-size:11.5px;line-height:1.4;' +
+        'box-shadow:0 4px 16px -4px rgba(15,23,42,.25),0 0 0 1px rgba(15,23,42,.08);';
+    }
+    tipEl.textContent = label;
+    if (tipEl.parentNode !== doc.body) {
+      doc.body.appendChild(tipEl);
+    }
+    const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+    const vw = win?.innerWidth || 1280;
+    const vh = win?.innerHeight || 800;
+    const a = typeof btn.getBoundingClientRect === 'function' ? btn.getBoundingClientRect() : null;
+    if (!a) return;
+    tipEl.style.visibility = 'hidden';
+    tipEl.style.left = '0px';
+    tipEl.style.top = '0px';
+    const r = typeof tipEl.getBoundingClientRect === 'function' ? tipEl.getBoundingClientRect() : { width: 72, height: 24 };
+    const tipW = r.width || 72;
+    const tipH = r.height || 24;
+    const cx = a.left + (a.width || 0) / 2;
+    const left = Math.max(8, Math.min(cx - tipW / 2, vw - tipW - 8));
+    let top = a.top - tipH - 6;
+    if (top < 8) top = Math.min(vh - tipH - 8, a.bottom + 6);
+    tipEl.style.left = Math.round(left) + 'px';
+    tipEl.style.top = Math.round(top) + 'px';
+    tipEl.style.visibility = 'visible';
+  }
+
+  function schedulePartTip(doc, btn, delayMs) {
+    if (!doc || !btn) return;
+    if (tipAnchor === btn && tipEl && tipEl.isConnected !== false) return;
+    clearTipTimer();
+    tipAnchor = btn;
+    if (delayMs <= 0) {
+      showPartTip(doc, btn);
+      return;
+    }
+    tipTimer = setTimeout(() => {
+      tipTimer = 0;
+      if (tipAnchor === btn) showPartTip(doc, btn);
+    }, delayMs);
+    tipTimer?.unref?.();
+  }
+
+  function unbindPartTips(doc) {
+    hidePartTip();
+    while (tipCleanups.length) {
+      try {
+        tipCleanups.pop()();
+      } catch {}
+    }
+    tipBoundDoc = null;
+    if (doc) {
+      try {
+        doc.getElementById?.(PART_TIP_ID)?.remove?.();
+      } catch {}
+    }
+  }
+
+  function bindPartTips(doc) {
+    if (!doc || typeof doc.addEventListener !== 'function') return;
+    if (tipBoundDoc === doc) return;
+    unbindPartTips(tipBoundDoc);
+    tipBoundDoc = doc;
+    const win = doc.defaultView || (typeof window !== 'undefined' ? window : null);
+    const onOver = (e) => {
+      const btn = findPartTipBtn(e?.target);
+      if (btn) schedulePartTip(doc, btn, 120);
+    };
+    const onOut = (e) => {
+      if (!tipAnchor) return;
+      const rel = e?.relatedTarget;
+      if (rel && (tipAnchor === rel || tipAnchor.contains?.(rel))) return;
+      hidePartTip();
+    };
+    const onFocusIn = (e) => {
+      const btn = findPartTipBtn(e?.target);
+      let vis = false;
+      try {
+        vis = Boolean(btn && typeof btn.matches === 'function' && btn.matches(':focus-visible'));
+      } catch {}
+      if (vis) schedulePartTip(doc, btn, 60);
+    };
+    const onKeyDown = (e) => {
+      if (e?.key === 'Escape') hidePartTip();
+    };
+    const entries = [
+      [doc, 'pointerover', onOver, true],
+      [doc, 'pointerout', onOut, true],
+      [doc, 'pointerdown', hidePartTip, true],
+      [doc, 'scroll', hidePartTip, true],
+      [doc, 'focusin', onFocusIn, true],
+      [doc, 'focusout', hidePartTip, true],
+      [doc, 'keydown', onKeyDown, true],
+    ];
+    if (win && typeof win.addEventListener === 'function') {
+      entries.push([win, 'blur', hidePartTip, false]);
+    }
+    for (let i = 0; i < entries.length; i++) {
+      const [t, ev, fn, cap] = entries[i];
+      try {
+        t.addEventListener(ev, fn, cap);
+        tipCleanups.push(() => t.removeEventListener?.(ev, fn, cap));
+      } catch {}
+    }
+  }
+
   function sync(cfgOverride, customCssPayload, docOverride) {
     const doc = docOverride || (typeof document !== 'undefined' ? document : null);
     if (cfgOverride && typeof cfgOverride === 'object') {
@@ -326,6 +484,7 @@
     // Pin user custom.css as the absolute last style element in <head> for highest cascade priority
     upsertManagedStyle(doc, USER_CSS_STYLE_ID, activeUserCss, true);
     ensureUserCssLast(doc);
+    bindPartTips(doc);
 
     const termSync = getTerminalFontSync();
     const termRes = termSync && typeof termSync.sync === 'function' ? termSync.sync(lastCfg, doc) : null;
@@ -350,6 +509,7 @@
 
   function destroy(docOverride) {
     const doc = docOverride || (typeof document !== 'undefined' ? document : null);
+    unbindPartTips(doc);
     lastCfg = {};
     lastCustomCssState = createInitialCustomCssState();
     const termSync = getTerminalFontSync();
