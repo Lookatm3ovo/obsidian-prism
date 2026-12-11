@@ -312,13 +312,14 @@
     if (!tipEl) {
       tipEl = doc.createElement('div');
       tipEl.id = PART_TIP_ID;
-      tipEl.className = 'ag-prism-part-portal-tip compact-tooltip';
+      tipEl.className = 'ag-prism-part-portal-tip surface-glass';
       tipEl.setAttribute('role', 'tooltip');
       tipEl.setAttribute('translate', 'no');
       tipEl.setAttribute('data-ag-owned', '1');
       tipEl.style.cssText =
         'position:fixed;z-index:2147483647;pointer-events:none;white-space:nowrap;' +
-        'padding:4px 8px;font-weight:400;border-radius:9999px;';
+        'padding:4px 8px;font-size:11.5px;font-weight:400;line-height:1.4;border-radius:9999px;' +
+        'color:var(--foreground,inherit);background:var(--ag-cs-popover-bg,var(--card));border:1px solid var(--border);';
     }
     tipEl.textContent = label;
     if (tipEl.parentNode !== doc.body) {
