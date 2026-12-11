@@ -312,17 +312,13 @@
     if (!tipEl) {
       tipEl = doc.createElement('div');
       tipEl.id = PART_TIP_ID;
-      tipEl.className = 'ag-prism-part-portal-tip';
+      tipEl.className = 'ag-prism-part-portal-tip compact-tooltip';
       tipEl.setAttribute('role', 'tooltip');
       tipEl.setAttribute('translate', 'no');
       tipEl.setAttribute('data-ag-owned', '1');
       tipEl.style.cssText =
-        'position:fixed;z-index:2147483647;pointer-events:none;padding:4px 11px;white-space:nowrap;' +
-        'font-family:var(--ag-prism-ui-font,var(--font-sans,inherit));font-size:12px;font-weight:400;line-height:1.35;letter-spacing:0.01em;' +
-        'background:var(--ag-cs-popover-bg,var(--card,#faf9f7));' +
-        'border:1px solid color-mix(in srgb,var(--foreground,#0f172a) 11%,transparent);' +
-        'border-radius:9999px;color:var(--foreground,inherit);' +
-        'box-shadow:0 2px 8px -2px rgba(15,23,42,.12),0 1px 2px rgba(15,23,42,.05);';
+        'position:fixed;z-index:2147483647;pointer-events:none;white-space:nowrap;' +
+        'padding:4px 8px;font-weight:400;border-radius:9999px;';
     }
     tipEl.textContent = label;
     if (tipEl.parentNode !== doc.body) {
@@ -341,8 +337,8 @@
     const tipH = r.height || 24;
     const cx = a.left + (a.width || 0) / 2;
     const left = Math.max(8, Math.min(cx - tipW / 2, vw - tipW - 8));
-    let top = a.top - tipH - 8;
-    if (top < 8) top = Math.min(vh - tipH - 8, a.bottom + 8);
+    let top = a.top - tipH - 6;
+    if (top < 8) top = Math.min(vh - tipH - 8, a.bottom + 6);
     tipEl.style.left = Math.round(left) + 'px';
     tipEl.style.top = Math.round(top) + 'px';
     tipEl.style.visibility = 'visible';
