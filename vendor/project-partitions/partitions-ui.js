@@ -106,7 +106,7 @@
   }
 
   function makeIconBtn(doc, icon, size, label, onClick, cls = 'ag-prism-part-icon-btn') {
-    const b = el(doc, 'button', cls, null, { 'aria-label': label, title: label }, [makeIcon(doc, icon, size)]);
+    const b = el(doc, 'button', cls, null, { 'aria-label': label }, [makeIcon(doc, icon, size)]);
     onClk(b, () => onClick(b));
     return b;
   }

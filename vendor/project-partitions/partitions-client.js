@@ -377,7 +377,7 @@
         bar.insertBefore(btn, addBtn);
       } else {
         if ((btn.nextElementSibling ?? btn.nextSibling) !== addBtn) bar.insertBefore(btn, addBtn);
-        if (btn.title !== lbl) { btn.setAttribute('aria-label', lbl); btn.title = lbl; }
+        if (ga(btn, 'aria-label') !== lbl) btn.setAttribute('aria-label', lbl);
       }
     }
 
