@@ -82,3 +82,57 @@ html:root[data-ag-cs-style][data-ag-cs-style] #ag-prism-part-portal-tip.ag-prism
   line-height: 1.4 !important;
   color: var(--foreground) !important;
 }
+
+/* ==========================================================================
+ * 6. 修复输入栏底部权限/模型按钮文字上下被裁切（text-box: trim-both + overflow: hidden 冲突）
+ * 原生 span 开启了 text-box: trim-both cap alphabetic（盒高压到 ~9px），叠加插件 overflow: hidden 后
+ * 会把中文“极速”等字形上下边缘和英文下行部（g/p/y）切掉；关闭 text-box-trim 并归零垂直外边距即可恢复。
+ * ========================================================================== */
+html:root[data-ag-cs-style][data-ag-cs-style] .agy-composer-footer :is([data-testid="permissions-selector-trigger"], [data-testid="model-selector-trigger"]) > span:not([data-testid="model-selector-icon"]):not(.ag-pp-mini-keycap) {
+  text-box: normal !important;
+  text-box-trim: none !important;
+  margin-block: 0 !important;
+}
+
+/* ==========================================================================
+ * 7. 发送按钮与停止按钮动态跟随主题主色/点缀色（自动适配明暗、暖冷色盘与点缀色切换）
+ * 统一读取 --ag-cs-accent（随主题主色与 Prism Dock 点缀色实时切换）与 --primary-foreground
+ * ========================================================================== */
+html:root[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-testid="send-button"], [data-testid="input-send-button"]):not(:disabled) {
+  background-color: var(--ag-cs-accent, var(--primary)) !important;
+  background-image: linear-gradient(
+    180deg,
+    color-mix(in srgb, #FFF 16%, transparent) 0%,
+    transparent 55%,
+    color-mix(in srgb, #000 14%, transparent) 100%
+  ) !important;
+  color: var(--primary-foreground, #FFF) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #FFF 32%, transparent),
+    0 2px 8px -1px color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 42%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 22%, transparent) !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-testid="send-button"], [data-testid="input-send-button"]):not(:disabled):hover {
+  background-color: color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 90%, #FFF) !important;
+  box-shadow:
+    inset 0 1px 0 color-mix(in srgb, #FFF 40%, transparent),
+    0 4px 12px -2px color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 52%, transparent),
+    0 0 0 1px color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 30%, transparent) !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] :is([data-testid="send-button"], [data-testid="input-send-button"]):disabled {
+  background-color: color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 12%, transparent) !important;
+  background-image: none !important;
+  color: color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 45%, var(--muted-foreground)) !important;
+  box-shadow: inset 0 0 0 1px color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 18%, transparent) !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="input-cancel-button"] > :is(div, span) {
+  background-color: var(--ag-cs-accent, var(--primary)) !important;
+  box-shadow: 0 0 6px color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 42%, transparent) !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style][data-ag-cs-style] [data-testid="input-cancel-button"]:hover > :is(div, span) {
+  background-color: color-mix(in srgb, var(--ag-cs-accent, var(--primary)) 86%, var(--foreground)) !important;
+}

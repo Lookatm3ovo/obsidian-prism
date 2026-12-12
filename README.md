@@ -36,13 +36,13 @@ Four dark & daylight themes · Right-hand Prism Dock · 2D Flat Periodic Model P
 > **Obsidian Prism is an independent open-source project and is not affiliated with or endorsed by Google LLC.**
 > References to “Antigravity” and “Google” are strictly for compatibility and descriptive purposes. See the full [**5-Dimension Disclaimer & Safety Boundaries**](#disclaimer--safety-boundaries) below before installing.
 
-> **Personal Modified Fork Notice (GPL-3.0, Modified 2026-12-12)**
+> **Personal Modified Fork Notice (GPL-3.0, Modified 2026-12-13)**
 >
-> This repository (`Lookatm3ovo/obsidian-prism`, branch `local/my-mods`) is an unofficial personal fork based on **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** `v1.0.9` by **RMvdesi**, redistributed under [GPL-3.0-only](./LICENSE) with original [NOTICE](./NOTICE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) preserved.
+> This repository (`Lookatm3ovo/obsidian-prism`, branch `local/my-mods`) is an unofficial personal fork based on **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** `v1.1.0-beta.1` by **RMvdesi**, redistributed under [GPL-3.0-only](./LICENSE) with original [NOTICE](./NOTICE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) preserved.
 >
-> **Changes on top of upstream `v1.0.9`:**
+> **Changes on top of upstream `v1.1.0-beta.1`:**
 > - **Project Partition Portal Tooltip** (`vendor/project-partitions/partitions-ui.js`, `partitions-client.js`, `vendor/custom-assets/custom-assets-client.js`): removed native `title` attributes (keeping `aria-label`) and added a `document.body`-mounted `position: fixed` `.surface-glass` pill tooltip (`#ag-prism-part-portal-tip`, `6px` offset) so sidebar `overflow: hidden` never clips it and its surface/border/shadow match native tooltips across all four themes.
-> - **Curated Reading & UI Stylesheet** ([`presets/custom.css`](./presets/custom.css)): refined prose/code line-heights (`1.68` / `1.56`), KaTeX sizing (`1.04em`) with horizontal scroll protection, bilingual thinking visual de-noising (English subtle at `0.46`, brightening to `0.88` on hover), non-compact sidebar row height (`28px`), and partition hover pill alignment (passes `src/utils/custom-css-io.cjs` with `0` blocked rules).
+> - **Curated Reading & UI Stylesheet** ([`presets/custom.css`](./presets/custom.css)): refined prose/code line-heights (`1.68` / `1.56`), KaTeX sizing (`1.04em`) with horizontal scroll protection, bilingual thinking visual de-noising (English subtle at `0.46`, brightening to `0.88` on hover), non-compact sidebar row height (`28px`), partition hover pill alignment, composer footer CJK/descender vertical clipping fix (`text-box-trim: none`), and theme-adaptive send/stop button colors following `--ag-cs-accent` / `--primary` across all palettes and accent tones (passes `src/utils/custom-css-io.cjs` with `0` blocked rules).
 >
 > **Quick Install (requires Node.js >= 22):**
 > ```bash
