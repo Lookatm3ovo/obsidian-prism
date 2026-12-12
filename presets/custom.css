@@ -1,0 +1,84 @@
+/* Obsidian Prism - Local User Custom CSS (Ch19 Hot-Reload, preserved across upgrades)
+ * 修改保存后约 120ms 自动热生效，无需重启；不想要某一块直接把对应段落注释掉即可。
+ * 严格遵循插件安全约束：无 @import、无外链 URL、无 :has()、不覆盖 .codicon/.octicon。
+ * 注：不再在 :root 硬锁 --ag-prism-*-font，字体切换完全交由外观设置面板控制。
+ */
+
+/* ==========================================================================
+ * 2. 长文、代码块与 KaTeX 数学公式阅读手感精修
+ * ========================================================================== */
+html:root[data-ag-cs-style][data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) :is(p, li) {
+  line-height: 1.68;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) pre code {
+  line-height: 1.56;
+}
+
+/* 数学公式块略放大并允许横向平滑滚动，避免长公式挤变形 */
+html:root[data-ag-cs-style][data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) .katex {
+  font-size: 1.04em;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style] :is([data-testid="planner-response-text"], [data-testid="agent-response"], [data-testid="artifact-view"]) .katex-display {
+  margin: 0.75em 0;
+  padding: 4px 2px;
+  overflow-x: auto;
+  overflow-y: hidden;
+}
+
+/* ==========================================================================
+ * 3. 双语思考过程“视觉降噪”
+ * 中文译文保持清晰主视觉，英文原文缩小减淡、悬停时再平滑提亮核对
+ * ========================================================================== */
+html:root[data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"] > .ag-prism-thought-overlay,
+html:root[data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"] > .ag-prism-thought-overlay :is(div, p, li, span.ag-prism-thought-body) {
+  font-size: 12.8px !important;
+  line-height: 1.62 !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"]:is([data-op-show-raw="1"], [data-op-bilingual="1"]) > :not(.ag-prism-thought-overlay),
+html:root[data-ag-prism-thought-view="bilingual"][data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"]:not([data-op-manual-raw="0"]) > :not(.ag-prism-thought-overlay) {
+  font-size: 11.4px !important;
+  line-height: 1.46 !important;
+  opacity: 0.46 !important;
+  transition: opacity 0.16s ease;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"]:is([data-op-show-raw="1"], [data-op-bilingual="1"]) > :not(.ag-prism-thought-overlay) :is(div, p, li),
+html:root[data-ag-prism-thought-view="bilingual"][data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"]:not([data-op-manual-raw="0"]) > :not(.ag-prism-thought-overlay) :is(div, p, li) {
+  font-size: 11.4px !important;
+  line-height: 1.46 !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"]:is([data-op-show-raw="1"], [data-op-bilingual="1"]) > :not(.ag-prism-thought-overlay):hover,
+html:root[data-ag-prism-thought-view="bilingual"][data-ag-cs-style][data-ag-cs-style] [data-testid="thinking-collapsible-trigger"][aria-expanded="true"] + div[data-op-zh-ready="1"]:not([data-op-manual-raw="0"]) > :not(.ag-prism-thought-overlay):hover {
+  opacity: 0.88 !important;
+}
+
+/* ==========================================================================
+ * 4. 侧栏会话行轻微收紧（仅在非紧凑模式下生效，不干扰「侧栏紧凑模式」开关）
+ * ========================================================================== */
+html:root[data-ag-cs-style][data-ag-cs-style]:not([data-ag-cs-sidebar-compact="on"]) [data-testid="conversation-row-sidebar"] {
+  min-height: 28px !important;
+  padding-block: 3px !important;
+}
+
+/* ==========================================================================
+ * 5. 新建分区图标悬停圆形底色与浮层胶囊精确对齐（实测对齐原生「新建项目」）
+ * 原生「新建项目」实测：图标 20x20 圆形、气泡 64x26 (内 62x24)、全圆胶囊、字重 400、间距 6px
+ * ========================================================================== */
+html:root[data-ag-cs-style][data-ag-cs-style] .ag-prism-part-add-btn {
+  width: 20px !important;
+  height: 20px !important;
+  border-radius: 9999px !important;
+}
+
+html:root[data-ag-cs-style][data-ag-cs-style] #ag-prism-part-portal-tip.ag-prism-part-portal-tip {
+  border-radius: 9999px !important;
+  padding: 4px 8px !important;
+  font-size: 11.5px !important;
+  font-weight: 400 !important;
+  line-height: 1.4 !important;
+  color: var(--foreground) !important;
+}

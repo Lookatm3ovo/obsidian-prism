@@ -36,6 +36,22 @@ Four dark & daylight themes · Right-hand Prism Dock · 2D Flat Periodic Model P
 > **Obsidian Prism is an independent open-source project and is not affiliated with or endorsed by Google LLC.**
 > References to “Antigravity” and “Google” are strictly for compatibility and descriptive purposes. See the full [**5-Dimension Disclaimer & Safety Boundaries**](#disclaimer--safety-boundaries) below before installing.
 
+> **Personal Modified Fork Notice (GPL-3.0, Modified 2026-12-12)**
+>
+> This repository (`Lookatm3ovo/obsidian-prism`, branch `local/my-mods`) is an unofficial personal fork based on **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** `v1.0.9` by **RMvdesi**, redistributed under [GPL-3.0-only](./LICENSE) with original [NOTICE](./NOTICE) and [THIRD_PARTY_NOTICES.md](./THIRD_PARTY_NOTICES.md) preserved.
+>
+> **Changes on top of upstream `v1.0.9`:**
+> - **Project Partition Portal Tooltip** (`vendor/project-partitions/partitions-ui.js`, `partitions-client.js`, `vendor/custom-assets/custom-assets-client.js`): removed native `title` attributes (keeping `aria-label`) and added a `document.body`-mounted `position: fixed` `.surface-glass` pill tooltip (`#ag-prism-part-portal-tip`, `6px` offset) so sidebar `overflow: hidden` never clips it and its surface/border/shadow match native tooltips across all four themes.
+> - **Curated Reading & UI Stylesheet** ([`presets/custom.css`](./presets/custom.css)): refined prose/code line-heights (`1.68` / `1.56`), KaTeX sizing (`1.04em`) with horizontal scroll protection, bilingual thinking visual de-noising (English subtle at `0.46`, brightening to `0.88` on hover), non-compact sidebar row height (`28px`), and partition hover pill alignment (passes `src/utils/custom-css-io.cjs` with `0` blocked rules).
+>
+> **Quick Install (requires Node.js >= 22):**
+> ```bash
+> git clone https://github.com/Lookatm3ovo/obsidian-prism.git
+> cd obsidian-prism
+> npm run install:plugin
+> ```
+> Optional: copy [`presets/custom.css`](./presets/custom.css) to `~/.gemini/config/plugins/obsidian-prism/custom.css` (Windows: `%USERPROFILE%\.gemini\config\plugins\obsidian-prism\custom.css`) and enable **Custom CSS** in Prism Dock → Appearance. Launch via the generated **Antigravity Prism** launcher. (Chinese guide: [docs/README.zh-CN.md](./docs/README.zh-CN.md))
+
 ---
 
 ## Highlights

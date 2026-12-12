@@ -36,6 +36,23 @@
 > **Obsidian Prism is an independent open-source project and is not affiliated with or endorsed by Google LLC.**
 > 本项目为独立的开源社区工程，与 Google LLC 无任何隶属、赞助或官方背书关系；文中提及的 “Antigravity” 与 “Google” 仅作兼容性说明用途。安装前请先阅读文末完整 [**五维免责声明与安全边界说明**](#免责声明与安全边界说明)。
 
+> **个人修改版说明（GPL-3.0，修改日期：2026-12-12）**
+>
+> 本仓库（`Lookatm3ovo/obsidian-prism`，默认分支 `local/my-mods`）是基于 **RMvdesi** 原作 **[Obsidian Prism](https://github.com/RMvdesi/obsidian-prism)** `v1.0.9` 的非官方个人优化 Fork，遵循 [GPL-3.0](../LICENSE) 协议分发并完整保留 [NOTICE](../NOTICE) 与 [THIRD_PARTY_NOTICES.md](../THIRD_PARTY_NOTICES.md)。
+>
+> **相对上游 `v1.0.9` 的改动：**
+> - **项目分区按钮防裁剪悬浮胶囊**（`vendor/project-partitions/partitions-ui.js`、`partitions-client.js`、`vendor/custom-assets/custom-assets-client.js`）：移除图标按钮上的原生 `title` 属性（保留 `aria-label`），改为挂载在 `document.body` 的 `position: fixed` `.surface-glass` 浮层提示（`#ag-prism-part-portal-tip`，距按钮 `6px`），避免被侧栏裁剪并与原生「新建项目」气泡在四套主题下保持一致。
+> - **精选阅读与排版样式预设**（[`presets/custom.css`](../presets/custom.css)）：正文/代码行高微调（`1.68` / `1.56`）、KaTeX 公式 `1.04em` 与横向滚动保护、双语思考块视觉降噪（中文 `12.8px`，英文 `11.4px` / 透明度 `0.46`、悬停提亮至 `0.88`）、非紧凑模式下侧栏行高 `28px`、新建分区按钮圆形悬停底色与胶囊尺寸对齐（通过 `src/utils/custom-css-io.cjs` 零拦截校验）。
+>
+> **三步安装（需要 Node.js >= 22）：**
+> ```bash
+> git clone https://github.com/Lookatm3ovo/obsidian-prism.git
+> cd obsidian-prism
+> npm run install:plugin
+> ```
+> 可选：将 [`presets/custom.css`](../presets/custom.css) 复制到 `~/.gemini/config/plugins/obsidian-prism/custom.css`（Windows 为 `%USERPROFILE%\.gemini\config\plugins\obsidian-prism\custom.css`），在右侧 Prism Dock → 外观中打开「自定义 CSS」即可热重载生效；日常通过安装生成的 **Antigravity Prism** 启动器打开即可。
+> （小提示：笔记本离电状态下若开启了「离电省电」，会自动压低动效与性能档，如需调试动效/光晕请先插电或关闭离电省电。）
+
 ---
 
 ## 亮点
