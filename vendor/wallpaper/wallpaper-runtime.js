@@ -31,7 +31,7 @@
       rootEl: null, stageEl: null, ambientEl: null, dimEl: null, grainEl: null, adoptedSheet: null,
       appliedCssMode: '', appliedCssText: '', lastBrandSig: '', lastVarsEventSig: '', mediaEl: null, rawMirrorEl: null, fxCanvasEl: null, splitCurtainEl: null,
       mediaTag: '', activeSrc: '', activeObjectUrl: '', renderMode: 'idle', lastError: '', blobFallbackTriedKey: '', blobFallbackInFlight: false, blobFallbackToken: 0,
-      explicitStageSlots: { dark: false }, switchEpoch: 0, lastConfigMutSeq: -1, activeLiveEpoch: 0, activeLiveSwitchSeq: 0, liveDnaRetryLeft: 0,
+      explicitStageSlots: { dark: false }, switchEpoch: 0, lastConfigMutSeq: -1, lastConfigMutEpoch: '', activeLiveEpoch: 0, activeLiveSwitchSeq: 0, liveDnaRetryLeft: 0,
       videoRetryCount: 0, videoRetryTimer: null, videoLoadTimer: null, videoResampleTimer: null, videoPausedByRule: false,
       htmlObserver: null, bodyObserver: null, auraObserver: null, dockObserver: null, resizeObserver: null, observedResizeNodes: new Set(),
       listenersBound: false, parallaxBound: false, lastLayoutChanged: true, pointerIdleTimer: null, layoutThrottleTimer: null, sceneFollowupTimer: null,
@@ -364,6 +364,8 @@
 
     function applyConfig(nextCfg){
       if(rt.destroyed||!nextCfg||typeof nextCfg!=='object')return curator.getState();
+      const re=typeof nextCfg.configMutEpoch==='string'?nextCfg.configMutEpoch.trim():'';
+      if(re&&re!==rt.lastConfigMutEpoch){rt.lastConfigMutSeq=-1;rt.lastConfigMutEpoch=re;}
       const rs=nextCfg.configMutSeq;
       if(rs!==undefined&&rs!==null&&rs!==''){const sq=Number(rs);if(Number.isFinite(sq)){if(sq<rt.lastConfigMutSeq)return curator.getState();rt.lastConfigMutSeq=sq;}}
       if(bridge.isOnline()&&rt.lastError==='bridge-offline')rt.lastError='';
@@ -434,7 +436,7 @@
       shouldPauseVideo: () => (curator.resolveActiveMediaSpec().mediaType !== 'video' && rt.state.mediaType !== 'video' ? true : shouldPauseDynamic()),
       setPeek, setAdmire, setSplit: dom.setSplit, handleCommand,
       attachProceduralEngine(mod) { if (!rt.destroyed && mod) { try { win.__agPrismWallpaperProcedural = G.__agPrismWallpaperProcedural = mod; } catch {} if (rt.state.enabled && rt.rootEl && rt.mediaTag === 'CANVAS') dom.attachFxAndProcedural(rt.mediaEl); } },
-      setLastError(err) { rt.lastError = err || ''; }, getLastError: () => rt.lastError, getEnvironmentTone: curator.getEnvironmentTone, getState: curator.getState, getDebugState: curator.getDebugState, destroy,
+      setLastError(err) { rt.lastError = err || ''; }, resetMutSeq() { rt.lastConfigMutSeq = -1; rt.lastConfigMutEpoch = ''; }, getLastError: () => rt.lastError, getEnvironmentTone: curator.getEnvironmentTone, getState: curator.getState, getDebugState: curator.getDebugState, destroy,
     };
   }
 
