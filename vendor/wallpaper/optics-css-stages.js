@@ -151,7 +151,7 @@
     `${WP_L4}{& ${PLQ}{color:var(--foreground,#0f172a);box-shadow:inset 0 1px 0 ${RIM_D},0 10px 26px -12px #0f172a24}& :is(${AUX},${TLP}){background:rgba(${RGB_D},var(--ag-wp-glass-aux-a,.72))!important;${BF_LIGHT_SIDE_D}border-color:${BD_D}!important}& [data-side-panel-body]{background:${TI};${BF_NONE}}}`,
 
     `${WP_ON}[data-ag-cs-motion="off"]{& :is(.agy-shell,.agy-inset-shell,${SEAT},${SB1},${WPR} .ag-prism-wp-media,${PLQ}),& ${SEAT}::before,& ${SEAT}::after,& ${SB1}::before,& ${SB1}::after{transition:none!important;animation:none!important}}`,
-    `:is(body[data-has-browser-hole="true"],body[data-has-drawer-browser-hole="true"],html[data-ag-prism-wallpaper-hole="1"]) :is(${WPR},#ag-prism-wp-split-curtain,${PLQ}){display:none!important;visibility:hidden!important;opacity:0!important}`,
+    `:is(body[data-has-drawer-browser-hole="true"],html[data-ag-prism-wallpaper-hole="1"]) :is(${WPR},#ag-prism-wp-split-curtain,${PLQ}),body[data-has-browser-hole="true"] :is(#ag-prism-wp-split-curtain,${PLQ}){display:none!important;visibility:hidden!important;opacity:0!important}`,
   ];
 
   const exported = { STAGE_CSS_RULES };
