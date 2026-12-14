@@ -3020,3 +3020,123 @@ test('browser-hole cutout: clears middle-pane ancestors & opaque wrappers (with 
   assert.equal(urlBar.getAttribute('data-ag-wp-cutout-bar'), null);
   assert.equal(doc.getElementById('ag-prism-wp-hole-css'), null);
 });
+
+test('mica-sampler: layoutChanged during splitter drag debounces 200ms without rebaking/revoking composer blob URLs, and pre-decodes via win.Image before swap', async () => {
+  const micaMod = require(path.join(ROOT, 'vendor', 'wallpaper', 'mica-sampler.js'));
+  const makeNode = (tag) => {
+    const attrs = new Map();
+    const styles = new Map();
+    return {
+      tagName: String(tag || 'DIV').toUpperCase(),
+      className: '',
+      children: [],
+      parentNode: {},
+      isConnected: true,
+      style: {
+        setProperty(k, v) { styles.set(k, String(v)); },
+        getPropertyValue(k) { return styles.get(k) || ''; },
+        removeProperty(k) { styles.delete(k); },
+      },
+      setAttribute(k, v) { attrs.set(k, String(v)); },
+      getAttribute(k) { return attrs.has(k) ? attrs.get(k) : null; },
+      hasAttribute(k) { return attrs.has(k); },
+      removeAttribute(k) { attrs.delete(k); },
+      getBoundingClientRect: () => ({ left: 200, top: 700, right: 800, bottom: 860, width: 600, height: 160 }),
+    };
+  };
+  const inputCard = makeNode('div');
+  const html = makeNode('html');
+  let drawCount = 0;
+  const doc = {
+    documentElement: html,
+    hidden: false,
+    hasFocus: () => true,
+    createElement(tag) {
+      if (String(tag).toLowerCase() !== 'canvas') return makeNode(tag);
+      return {
+        width: 0,
+        height: 0,
+        getContext: () => ({
+          fillStyle: '',
+          globalAlpha: 1,
+          filter: 'none',
+          fillRect() {},
+          clearRect() {},
+          drawImage() { drawCount += 1; },
+        }),
+        toBlob(cb) { cb({ type: 'image/webp' }); },
+      };
+    },
+    querySelectorAll: (sel) => (sel.includes('surface-composer-card') ? [inputCard] : []),
+  };
+  let seq = 0;
+  const revoked = [];
+  const decodeResolvers = [];
+  class FakeImage {
+    set src(_v) {}
+    decode() { return new Promise((res) => decodeResolvers.push(res)); }
+  }
+  const timers = new Map();
+  let tId = 1;
+  const origSetT = globalThis.setTimeout;
+  const origClrT = globalThis.clearTimeout;
+  globalThis.setTimeout = (fn, ms) => { const id = tId++; timers.set(id, { fn, ms }); return id; };
+  globalThis.clearTimeout = (id) => { timers.delete(id); };
+  const fakeWin = {
+    innerWidth: 1440,
+    innerHeight: 900,
+    Image: FakeImage,
+    URL: {
+      createObjectURL: () => `blob:drag-${++seq}`,
+      revokeObjectURL: (u) => revoked.push(u),
+    },
+    addEventListener() {},
+    removeEventListener() {},
+  };
+  const imgEl = { tagName: 'IMG', src: 'file:///sample-wallpaper.jpg', currentSrc: 'file:///sample-wallpaper.jpg', complete: true, naturalWidth: 1920, naturalHeight: 1080 };
+  const ctl = micaMod.createMicaSamplerController({
+    win: fakeWin, doc,
+    isDestroyed: () => false, isEnabled: () => true, isBrowserHoleActive: () => false,
+    getActiveSlot: () => ({ vibe: 'ambient', advanced: {} }),
+    getMediaEl: () => imgEl, getMediaTag: () => 'IMG', getRenderMode: () => 'http',
+    getIsLivePaused: () => false, isLiveSceneWorkerMica: () => false,
+    isPeekOrSplitActive: () => false, isReducedMotion: () => false, isEcoMode: () => false,
+    isStreamActive: () => false, getLastInputAt: () => ({ scrollAt: 0, keyAt: 0 }),
+  });
+
+  try {
+    // Initial bake waits for Image.decode() before committing
+    ctl.syncMicaLoop();
+    assert.equal(inputCard.style.getPropertyValue('--ag-wp-mica-input'), '', 'Must wait for Image.decode() before first commit');
+    while (decodeResolvers.length) decodeResolvers.shift()();
+    for (let i = 0; i < 4; i++) await Promise.resolve();
+    const initialVal = inputCard.style.getPropertyValue('--ag-wp-mica-input');
+    assert.match(initialVal, /^url\("blob:drag-\d+"\)$/);
+    const drawsAfterInit = drawCount;
+
+    // Repeated splitter-drag layoutChanged ticks must debounce (0 immediate rebakes, 0 revokes)
+    ctl.syncMicaLoop({ layoutChanged: true });
+    ctl.syncMicaLoop({ layoutChanged: true });
+    ctl.syncMicaLoop({ layoutChanged: true });
+    assert.equal(drawCount, drawsAfterInit, 'Splitter drag layoutChanged must NOT rebake synchronously');
+    assert.equal(revoked.length, 0, 'Splitter drag must NOT revoke composer blob URLs mid-drag');
+    assert.equal(timers.size, 1, 'Must coalesce into a single 200ms debounce timer');
+
+    // After drag ends (200ms), single rebake pre-decodes before swapping & revoking old URLs
+    const entry = [...timers.values()][0];
+    assert.equal(entry.ms, 200);
+    timers.clear();
+    entry.fn();
+    assert.ok(drawCount > drawsAfterInit);
+    assert.equal(inputCard.style.getPropertyValue('--ag-wp-mica-input'), initialVal, 'Old blob URL must stay painted until new blob finishes decoding');
+    assert.equal(revoked.length, 0, 'Old blob URLs must NOT be revoked before decode completes');
+    while (decodeResolvers.length) decodeResolvers.shift()();
+    for (let i = 0; i < 4; i++) await Promise.resolve();
+    assert.notEqual(inputCard.style.getPropertyValue('--ag-wp-mica-input'), initialVal);
+    assert.equal(revoked.length, 5, 'Old blob URLs are revoked atomically after pre-decoded swap');
+  } finally {
+    ctl.stopMica(true);
+    globalThis.setTimeout = origSetT;
+    globalThis.clearTimeout = origClrT;
+  }
+});
